@@ -1,22 +1,14 @@
 name: Build Desktop
 
-# 手动触发：仓库 Actions 页 → Run workflow
-# 或在 main 分支 push 涉及 app/ 的改动时自动触发
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - 'app/**'
-      - '.github/workflows/build-desktop.yml'
 
 jobs:
   windows:
     name: Windows 安装包
     runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: app
     steps:
       - uses: actions/checkout@v4
 
@@ -34,19 +26,16 @@ jobs:
       - name: 打包 zip
         shell: powershell
         run: |
-          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath link-collector-windows.zip -Force
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath VPS-windows.zip -Force
 
       - uses: actions/upload-artifact@v4
         with:
-          name: link-collector-windows
-          path: app/link-collector-windows.zip
+          name: VPS-windows
+          path: VPS-windows.zip
 
   macos:
     name: macOS 应用
     runs-on: macos-latest
-    defaults:
-      run:
-        working-directory: app
     steps:
       - uses: actions/checkout@v4
 
@@ -64,9 +53,9 @@ jobs:
       - name: 打包 zip
         run: |
           cd build/macos/Build/Products/Release
-          ditto -c -k --keepParent "链接收集器.app" ../../../../../link-collector-macos.zip
+          ditto -c -k --keepParent VPS.app ../../../../../VPS-macos.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: link-collector-macos
-          path: app/link-collector-macos.zip
+          name: VPS-macos
+          path: VPS-macos.zip
