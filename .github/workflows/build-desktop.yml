@@ -55,7 +55,17 @@ jobs:
           cd build/macos/Build/Products/Release
           ditto -c -k --keepParent VPS.app ../../../../../VPS-macos.zip
 
+      - name: 制作 DMG
+        run: |
+          cd build/macos/Build/Products/Release
+          hdiutil create -volname "VPS" -srcfolder VPS.app -ov -format UDZO VPS.dmg
+
       - uses: actions/upload-artifact@v4
         with:
           name: VPS-macos
           path: VPS-macos.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VPS-macos-dmg
+          path: build/macos/Build/Products/Release/VPS.dmg
