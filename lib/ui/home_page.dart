@@ -7,8 +7,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models.dart';
 import '../services/platform_service.dart';
+import '../services/update_service.dart';
 import '../state/app_state.dart';
 import 'add_edit_page.dart';
+import 'notes_page.dart';
 import 'settings_page.dart';
 
 /// 首页：搜索、分类筛选、链接列表（白色液态玻璃卡片）。
@@ -24,6 +26,67 @@ class _HomePageState extends State<HomePage> {
   String _query = '';
   String _cat = '全部';
   bool _showArchived = false;
+  bool _updateChecked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate());
+  }
+
+  /// 启动后自动检查版本更新（可在设置中关闭；失败时静默）。
+  Future<void> _checkUpdate() async {
+    if (_updateChecked) return;
+    _updateChecked = true;
+    if (!widget.state.settings.updateCheckEnabled) return;
+    final info = await UpdateService.check();
+    if (!mounted || info == null || !info.available) return;
+    _showUpdateDialog(info);
+  }
+
+  void _showUpdateDialog(UpdateInfo info) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('发现新版本'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('当前版本：v${UpdateService.currentVersion}',
+                  style: const TextStyle(fontSize: 13, color: Color(0x8A1D1D1F))),
+              Text('最新版本：v${info.version}',
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 10),
+              if (info.notes.isNotEmpty)
+                Text(
+                  info.notes.length > 400
+                      ? '${info.notes.substring(0, 400)}…'
+                      : info.notes,
+                  style: const TextStyle(fontSize: 12.5, height: 1.5),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('以后再说')),
+          FilledButton.icon(
+            onPressed: () {
+              Navigator.pop(ctx);
+              launchUrl(Uri.parse(info.url),
+                  mode: LaunchMode.externalApplication);
+            },
+            icon: const Icon(Icons.download, size: 18),
+            label: const Text('前往下载'),
+          ),
+        ],
+      ),
+    );
+  }
 
   List<LinkItem> get _filtered {
     final q = _query.toLowerCase();
@@ -53,6 +116,28 @@ class _HomePageState extends State<HomePage> {
         elevation: 0,
         iconTheme: const IconThemeData(color: Color(0xFF1D1D1F)),
         actions: [
+          ListenableBuilder(
+            listenable: widget.state,
+            builder: (context, _) {
+              final noteCount = widget.state.data.links
+                  .where((l) => l.note.trim().isNotEmpty)
+                  .length;
+              return IconButton(
+                tooltip: '笔记',
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => NotesPage(state: widget.state)),
+                ),
+                icon: Badge(
+                  label: Text('$noteCount'),
+                  isLabelVisible: noteCount > 0,
+                  child: const Icon(Icons.sticky_note_2_outlined,
+                      color: Color(0xFF1D1D1F)),
+                ),
+              );
+            },
+          ),
           ListenableBuilder(
             listenable: widget.state,
             builder: (context, _) {

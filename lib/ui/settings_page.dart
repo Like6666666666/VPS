@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models.dart';
 import '../services/platform_service.dart';
+import '../services/update_service.dart';
 import '../state/app_state.dart';
 
 /// 设置页：GitHub 同步配置、测试、备份导出。
@@ -27,6 +29,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   late bool _lanServerEnabled;
   late bool _lanPeerEnabled;
+  late bool _updateCheckEnabled;
 
   bool _testing = false;
   String? _result;
@@ -34,6 +37,10 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _testingLan = false;
   String? _lanResult;
   bool _lanResultOk = false;
+
+  bool _checkingUpdate = false;
+  String? _updateResult;
+  bool _updateResultOk = false;
 
   @override
   void initState() {
@@ -50,6 +57,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _lanPeerToken = TextEditingController(text: s.lanPeerToken);
     _lanServerEnabled = s.lanServerEnabled;
     _lanPeerEnabled = s.lanPeerEnabled;
+    _updateCheckEnabled = s.updateCheckEnabled;
   }
 
   @override
@@ -79,6 +87,7 @@ class _SettingsPageState extends State<SettingsPage> {
     s.lanPeerEnabled = _lanPeerEnabled;
     s.lanPeerUrl = _lanPeerUrl.text.trim();
     s.lanPeerToken = _lanPeerToken.text.trim();
+    s.updateCheckEnabled = _updateCheckEnabled;
     if (!s.configured && !s.lanServerEnabled && !s.lanPeerConfigured) {
       setState(() {
         _result = '请至少配置一项：GitHub 同步，或局域网服务/对端地址';
@@ -173,6 +182,57 @@ class _SettingsPageState extends State<SettingsPage> {
             SnackBar(content: Text('导出失败：$e')));
       }
     }
+  }
+
+  /// 手动检查版本更新。
+  Future<void> _checkUpdateNow() async {
+    setState(() {
+      _checkingUpdate = true;
+      _updateResult = null;
+    });
+    final info = await UpdateService.check();
+    if (!mounted) return;
+    setState(() {
+      _checkingUpdate = false;
+      if (info == null) {
+        _updateResult = '检查失败：无法连接 GitHub（请检查网络后重试）';
+        _updateResultOk = false;
+      } else if (info.available) {
+        _updateResult =
+            '发现新版本 v${info.version}（当前 v${UpdateService.currentVersion}）';
+        _updateResultOk = true;
+      } else {
+        _updateResult = '已是最新版本 v${UpdateService.currentVersion}';
+        _updateResultOk = true;
+      }
+    });
+    if (info != null && info.available) {
+      _showUpdateGo(info);
+    }
+  }
+
+  void _showUpdateGo(UpdateInfo info) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('发现新版本'),
+        content: Text('最新版本：v${info.version}\n'
+            '${info.notes.length > 300 ? '${info.notes.substring(0, 300)}…' : info.notes}'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('取消')),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              launchUrl(Uri.parse(info.url),
+                  mode: LaunchMode.externalApplication);
+            },
+            child: const Text('前往下载'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -448,6 +508,50 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
               );
             },
+          ),
+          const SizedBox(height: 28),
+          const Divider(),
+          const SizedBox(height: 8),
+          Text('版本与更新',
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.primary)),
+          const SizedBox(height: 6),
+          Text(
+            '当前版本 v${UpdateService.currentVersion}。应用启动时自动检查 '
+            'GitHub Releases 是否有新版本；也可手动检查。',
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+          ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('启动时自动检查更新'),
+            value: _updateCheckEnabled,
+            onChanged: (v) => setState(() => _updateCheckEnabled = v),
+          ),
+          if (_updateResult != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              _updateResult!,
+              style: TextStyle(
+                fontSize: 13,
+                color: _updateResultOk
+                    ? const Color(0xFF2E7D32)
+                    : Colors.redAccent,
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _checkingUpdate ? null : _checkUpdateNow,
+            icon: _checkingUpdate
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.system_update_alt, size: 20),
+            label: const Text('检查更新'),
           ),
           ],
           ),

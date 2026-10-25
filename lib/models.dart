@@ -1,11 +1,13 @@
 import 'dart:convert';
 
-/// 视频类型选项（'' 表示未选择）。
+/// 内容类型选项（'' 表示未选择）：收藏内容的类型标签。
 const List<String> kVideoTypes = [
   '',
   '音乐',
+  '电影',
+  '电视剧',
+  '纪录片',
   '游戏',
-  '影视',
   '科技',
   '教育',
   '直播',
@@ -220,6 +222,9 @@ class GithubSettings {
   String lanPeerUrl;
   String lanPeerToken;
 
+  // 版本自动更新：启动时检查 GitHub Releases 是否有新版本
+  bool updateCheckEnabled;
+
   GithubSettings({
     this.owner = '',
     this.repo = '',
@@ -232,6 +237,7 @@ class GithubSettings {
     this.lanPeerEnabled = false,
     this.lanPeerUrl = '',
     this.lanPeerToken = '',
+    this.updateCheckEnabled = true,
   });
 
   factory GithubSettings.fromJson(Map<String, dynamic> j) => GithubSettings(
@@ -246,6 +252,7 @@ class GithubSettings {
         lanPeerEnabled: (j['lanPeerEnabled'] as bool?) ?? false,
         lanPeerUrl: (j['lanPeerUrl'] as String?) ?? '',
         lanPeerToken: (j['lanPeerToken'] as String?) ?? '',
+        updateCheckEnabled: (j['updateCheckEnabled'] as bool?) ?? true,
       );
 
   Map<String, dynamic> toJson() => {
@@ -260,6 +267,7 @@ class GithubSettings {
         'lanPeerEnabled': lanPeerEnabled,
         'lanPeerUrl': lanPeerUrl,
         'lanPeerToken': lanPeerToken,
+        'updateCheckEnabled': updateCheckEnabled,
       };
 
   bool get configured => owner.isNotEmpty && repo.isNotEmpty && pat.isNotEmpty;
