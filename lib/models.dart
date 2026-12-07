@@ -217,6 +217,7 @@ class GithubSettings {
   bool lanServerEnabled;
   int lanPort;
   String lanToken;
+  String lanBindAddress; // 局域网服务绑定地址：0.0.0.0 所有网卡 / 127.0.0.1 仅本机
   // 局域网同步：连接对端主机（客户端）
   bool lanPeerEnabled;
   String lanPeerUrl;
@@ -234,6 +235,7 @@ class GithubSettings {
     this.lanServerEnabled = false,
     this.lanPort = 8731,
     this.lanToken = '',
+    this.lanBindAddress = '0.0.0.0',
     this.lanPeerEnabled = false,
     this.lanPeerUrl = '',
     this.lanPeerToken = '',
@@ -249,6 +251,7 @@ class GithubSettings {
         lanServerEnabled: (j['lanServerEnabled'] as bool?) ?? false,
         lanPort: (j['lanPort'] as num?)?.toInt() ?? 8731,
         lanToken: (j['lanToken'] as String?) ?? '',
+        lanBindAddress: (j['lanBindAddress'] as String?) ?? '0.0.0.0',
         lanPeerEnabled: (j['lanPeerEnabled'] as bool?) ?? false,
         lanPeerUrl: (j['lanPeerUrl'] as String?) ?? '',
         lanPeerToken: (j['lanPeerToken'] as String?) ?? '',
@@ -264,6 +267,7 @@ class GithubSettings {
         'lanServerEnabled': lanServerEnabled,
         'lanPort': lanPort,
         'lanToken': lanToken,
+        'lanBindAddress': lanBindAddress,
         'lanPeerEnabled': lanPeerEnabled,
         'lanPeerUrl': lanPeerUrl,
         'lanPeerToken': lanPeerToken,

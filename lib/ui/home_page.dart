@@ -10,6 +10,7 @@ import '../services/platform_service.dart';
 import '../services/update_service.dart';
 import '../state/app_state.dart';
 import 'add_edit_page.dart';
+import 'crawl_page.dart';
 import 'notes_page.dart';
 import 'settings_page.dart';
 
@@ -116,6 +117,14 @@ class _HomePageState extends State<HomePage> {
         elevation: 0,
         iconTheme: const IconThemeData(color: Color(0xFF1D1D1F)),
         actions: [
+          IconButton(
+            tooltip: '视频爬取',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => CrawlPage(appState: widget.state)),
+            ),
+            icon: const Icon(Icons.video_library_outlined, color: Color(0xFF1D1D1F)),
+          ),
           ListenableBuilder(
             listenable: widget.state,
             builder: (context, _) {

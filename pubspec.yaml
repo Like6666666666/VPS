@@ -1,7 +1,7 @@
 name: link_collector
 description: 多端链接收集器（本地优先 · GitHub 私有仓库同步）
 publish_to: 'none'
-version: 0.6.0+1
+version: 0.7.0+2
 
 environment:
   sdk: ^3.5.0

@@ -28,8 +28,8 @@ void main() {
       expect(UpdateService.isNewerVersion('0.6.0', ''), isFalse);
     });
 
-    test('当前版本常量与 pubspec 一致为 0.6.0', () {
-      expect(UpdateService.currentVersion, '0.6.0');
+    test('当前版本常量与 pubspec 一致为 0.7.0', () {
+      expect(UpdateService.currentVersion, '0.7.0');
     });
   });
 

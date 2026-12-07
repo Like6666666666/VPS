@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 import '../models.dart';
@@ -134,9 +136,19 @@ class AppState extends ChangeNotifier {
   /// 开启本机局域网同步服务（本机作为主机，同网络设备可直连）。
   Future<String> startLanServer() async {
     try {
+      // 绑定到所有网卡（局域网可访问）时必须有令牌；为空则自动生成随机令牌并持久化。
+      final bind = settings.lanBindAddress;
+      var token = settings.lanToken;
+      final bindsAll = bind == '0.0.0.0' || bind.isEmpty;
+      if (bindsAll && token.isEmpty) {
+        token = _randomToken(16);
+        settings.lanToken = token;
+        await storage.saveSettings(settings);
+      }
       final server = LanServer(
         port: settings.lanPort,
-        token: settings.lanToken,
+        token: token,
+        bindAddress: bind,
         getData: () => data,
         mergeAndSave: _mergeRemote,
       );
@@ -207,6 +219,13 @@ class AppState extends ChangeNotifier {
   Future<String> testLanPeer() async {
     return LanClient.health(_normalizeBase(settings.lanPeerUrl),
         token: settings.lanPeerToken);
+  }
+
+  String _randomToken(int len) {
+    const chars =
+        'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final r = Random.secure();
+    return List.generate(len, (_) => chars[r.nextInt(chars.length)]).join();
   }
 
   String _normalizeBase(String url) {

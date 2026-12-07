@@ -24,7 +24,7 @@ class UpdateService {
   static const String repoName = 'VPS';
 
   /// 当前应用版本（与 pubspec.yaml version 保持一致）。
-  static const String currentVersion = '0.6.0';
+  static const String currentVersion = '0.7.0';
 
   static const String _latestApi =
       'https://api.github.com/repos/$repoOwner/$repoName/releases/latest';
@@ -33,7 +33,8 @@ class UpdateService {
   static Future<UpdateInfo?> check() async {
     try {
       final resp = await http
-          .get(Uri.parse(_latestApi))
+          .get(Uri.parse(_latestApi),
+              headers: const {'User-Agent': 'VPS-LinkCollector/0.7.0'})
           .timeout(const Duration(seconds: 10));
       if (resp.statusCode != 200) return null;
       final j = jsonDecode(resp.body) as Map<String, dynamic>;

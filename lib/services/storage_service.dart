@@ -33,6 +33,7 @@ class StorageService {
   Future<void> saveData(AppData data) async {
     final f = await _dataFile();
     await f.writeAsString(jsonEncode(data.toJson()));
+    await _restrictToOwner(f);
   }
 
   Future<GithubSettings> loadSettings() async {
@@ -49,6 +50,15 @@ class StorageService {
   Future<void> saveSettings(GithubSettings s) async {
     final f = await _settingsFile();
     await f.writeAsString(jsonEncode(s.toJson()));
+    await _restrictToOwner(f);
+  }
+
+  /// 非 Windows 下把含敏感信息的文件权限收紧为仅所有者可读写（0600）。
+  Future<void> _restrictToOwner(File f) async {
+    if (Platform.isWindows) return;
+    try {
+      await Process.run('chmod', ['600', f.path]);
+    } catch (_) {}
   }
 
   /// 导出备份：backup-YYYY-MM-DD.json，返回文件路径。
