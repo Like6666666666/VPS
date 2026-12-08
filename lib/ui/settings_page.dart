@@ -216,19 +216,47 @@ class _SettingsPageState extends State<SettingsPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('发现新版本'),
-        content: Text('最新版本：v${info.version}\n'
-            '${info.notes.length > 300 ? '${info.notes.substring(0, 300)}…' : info.notes}'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('最新版本：v${info.version}'),
+              if (info.notes.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    info.notes.length > 300
+                        ? '${info.notes.substring(0, 300)}…'
+                        : info.notes,
+                    style: const TextStyle(fontSize: 12.5, height: 1.5),
+                  ),
+                ),
+              const Padding(
+                padding: EdgeInsets.only(top: 10),
+                child: Text('更新只替换程序本体，本机收集的链接与设置会保留，不会清空。',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF2F7A46))),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(info.url,
+                    style:
+                        const TextStyle(fontSize: 10.5, color: Color(0x8A1D1D1F))),
+              ),
+            ],
+          ),
+        ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('取消')),
+              child: const Text('以后再说')),
           FilledButton(
             onPressed: () {
               Navigator.pop(ctx);
               launchUrl(Uri.parse(info.url),
                   mode: LaunchMode.externalApplication);
             },
-            child: const Text('前往下载'),
+            child: const Text('下载更新'),
           ),
         ],
       ),
